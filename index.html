@@ -153,143 +153,126 @@ let authMode="login",vidSpeed=1,drMode="comment",activeId=null,lastTap=0,camStre
 let state=JSON.parse(localStorage.getItem("vuslat_data")||"null")||{
   stories:[{user:"@gece_yolcusu",url:V1},{user:"@aksiyon_ustasi",url:V2},{user:"@selin_34",url:V1}],
   posts:[
-    {id:1,user:"@gece_yolcusu",desc:"İstanbul gecelerinde vuslat vakti 🌃 #vuslat #aşk",likes:4820,liked:false,saved:false,followed:false,filter:"f-cinema",url:V1,duetUrl:"",comments:["Muhteşem atmosfer!"]},
-    {id:2,user:"@aksiyon_ustasi",desc:"Son saniye kaçışı! Nefesler tutuldu 🎬 #aksiyon #komedi",likes:2190,liked:false,saved:false,followed:true,filter:"",url:V2,duetUrl:"",comments:["Film gibi olmuş"]}
+    {id:"1",user:"@gece_yolcusu",desc:"İstanbul gecelerinde vuslat vakti 🌃 #vuslat #aşk",likes:4820,liked:false,saved:false,followed:false,filter:"f-cinema",url:V1,duetUrl:"",comments:["Muhteşem atmosfer!"]},
+    {id:"2",user:"@aksiyon_ustasi",desc:"Son saniye kaçışı! Nefesler tutuldu 🎬 #aksiyon #komedi",likes:2190,liked:false,saved:false,followed:true,filter:"",url:V2,duetUrl:"",comments:["Film gibi olmuş"]}
   ],
   dms:{"@gece_yolcusu":["Selam! Vuslat'a hoş geldin 👋"],"@aksiyon_ustasi":["Ortak canlı yayın yapalım mı? 🎥"]},
   notifs:["❤️ @selin_34 videonu beğendi","👤 @gece_yolcusu seni takip etmeye başladı","🎁 Hoş geldin bonusu: +500 Vuslat Jetonu"]
 };
-function saveAll(){localStorage.setItem("vuslat_data",JSON.stringify(state));localStorage.setItem("vuslat_users",JSON.stringify(usersDB));if(currentUser)localStorage.setItem("vuslat_active_user",JSON.stringify(currentUser));}
 
-function setAuthMode(m){
-  authMode=m;tabLogin.className=m==="login"?"act":"";tabReg.className=m==="reg"?"act":"";
-  authBio.style.display=m==="reg"?"block":"none";authBtn.innerText=m==="login"?"🚀 Giriş Yap":"✨ Hesap Oluştur";
-}
-function handleAuth(){
-  let u=authUser.value.trim().toLowerCase();const p=authPass.value.trim();
-  if(!u||!p)return alert("Kullanıcı adı ve şifre gir!");
-  if(!u.startsWith("@"))u="@"+u;
-  if(authMode==="reg"){
-    if(usersDB[u])return alert("Bu kullanıcı adı zaten alınmış!");
-    usersDB[u]={name:u,pass:btoa(p),bio:authBio.value.trim()||"Vuslat Üyesi ✨",coins:500,following:12};
-    currentUser=usersDB[u];saveAll();enterApp();
-  }else{
-    if(!usersDB[u]||usersDB[u].pass!==btoa(p))return alert("Kullanıcı adı veya şifre hatalı!");
-    currentUser=usersDB[u];saveAll();enterApp();
+function saveAll(){
+  localStorage.setItem("vuslat_data",JSON.stringify(state));
+  localStorage.setItem("vuslat_users",JSON.stringify(usersDB));
+  if(currentUser){
+    localStorage.setItem("vuslat_active_user",JSON.stringify(currentUser));
+    if(window.firebaseDB && currentUser.uid){
+      window.firebaseDB.collection("users").doc(currentUser.uid).set({name:currentUser.name,bio:currentUser.bio,coins:currentUser.coins,following:currentUser.following},{merge:true});
+    }
   }
 }
+
+function setAuthMode(m){authMode=m;tabLogin.className=m==="login"?"act":"";tabReg.className=m==="reg"?"act":"";authBio.style.display=m==="reg"?"block":"none";authBtn.innerText=m==="login"?"🚀 Giriş Yap":"✨ Hesap Oluştur";}
+
+async function handleAuth(){
+  let u=authUser.value.trim().toLowerCase();const p=authPass.value.trim();
+  if(!u||!p)return alert("Kullanıcı adı ve şifre gir!");
+  if(p.length<6)return alert("Şifre en az 6 karakter olmalı!");
+  if(!u.startsWith("@"))u="@"+u;
+  const fakeEmail=u.replace("@","").replace(/[^a-z0-9]/g,"")+"@vuslat.app";
+  if(!window.firebaseAuth)return alert("Bağlantı hazırlanıyor, 2 saniye bekleyip tekrar dene!");
+  try{
+    if(authMode==="reg"){
+      const cred=await window.firebaseAuth.createUserWithEmailAndPassword(fakeEmail,p);
+      currentUser={uid:cred.user.uid,name:u,bio:authBio.value.trim()||"Vuslat Üyesi ✨",coins:500,following:12};
+      await window.firebaseDB.collection("users").doc(cred.user.uid).set(currentUser);
+      saveAll();enterApp();
+    }else{
+      const cred=await window.firebaseAuth.signInWithEmailAndPassword(fakeEmail,p);
+      const doc=await window.firebaseDB.collection("users").doc(cred.user.uid).get();
+      currentUser=doc.exists?{uid:cred.user.uid,...doc.data()}:{uid:cred.user.uid,name:u,bio:"Vuslat Üyesi ✨",coins:500,following:12};
+      saveAll();enterApp();
+    }
+  }catch(err){alert(err.code==="auth/email-already-in-use"?"Bu kullanıcı adı alınmış!":"Kullanıcı adı veya şifre hatalı!");}
+}
+
 function guestLogin(){currentUser={name:"@misafir",bio:"Misafir İzleyici",coins:200,following:0};enterApp();}
-function enterApp(){authScreen.style.display="none";renderStories();renderFeed();}
-function logout(){localStorage.removeItem("vuslat_active_user");currentUser=null;authScreen.style.display="flex";}
+function enterApp(){authScreen.style.display="none";renderStories();renderFeed();listenPosts();}
+function logout(){if(window.firebaseAuth)window.firebaseAuth.signOut();localStorage.removeItem("vuslat_active_user");currentUser=null;authScreen.style.display="flex";}
 if(currentUser)enterApp();
 
-function installApp(){alert("Kurulum için tarayıcı menüsünden 'Uygulamayı Yükle / Ana Ekrana Ekle' seçeneğine dokunun!");}
-function goPage(pg,el){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
-  document.getElementById("pg-"+pg).classList.add("show");
-  topBar.style.display=pg==="home"?"flex":"none";
-  if(el){document.querySelectorAll(".nav div").forEach(d=>d.classList.remove("on"));el.classList.add("on");}
-  if(pg==="discover")renderDiscover();if(pg==="inbox")renderInbox();if(pg==="profile")renderProfile();
+function listenPosts(){
+  if(!window.firebaseDB)return;
+  window.firebaseDB.collection("posts").orderBy("createdAt","desc").onSnapshot(snap=>{
+    if(!snap.empty){
+      const dbPosts=[];snap.forEach(d=>dbPosts.push({docId:d.id,...d.data()}));
+      state.posts=[...dbPosts,...state.posts.filter(p=>p.id==="1"||p.id==="2")];
+      renderFeed();
+    }
+  });
 }
+function installApp(){alert("Kurulum için tarayıcı menüsünden 'Uygulamayı Yükle / Ana Ekrana Ekle' seçeneğine dokunun!");}
+function goPage(pg,el){document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));document.getElementById("pg-"+pg).classList.add("show");topBar.style.display=pg==="home"?"flex":"none";if(el){document.querySelectorAll(".nav div").forEach(d=>d.classList.remove("on"));el.classList.add("on");}if(pg==="discover")renderDiscover();if(pg==="inbox")renderInbox();if(pg==="profile")renderProfile();}
 function switchTab(el){document.querySelectorAll(".tabs span").forEach(s=>s.classList.remove("act"));el.classList.add("act");renderFeed();}
 
-function renderStories(){
-  storyBar.innerHTML=`<div class="st-item" onclick="storyFile.click()"><div class="st-ring"><div class="st-in">+</div></div><span>Hikayem</span></div>`+
-  state.stories.map((s,i)=>`<div class="st-item" onclick="viewStory(${i})"><div class="st-ring"><div class="st-in">${s.user.charAt(1).toUpperCase()}</div></div><span>${s.user.slice(0,9)}</span></div>`).join("");
-}
+function renderStories(){storyBar.innerHTML=`<div class="st-item" onclick="storyFile.click()"><div class="st-ring"><div class="st-in">+</div></div><span>Hikayem</span></div>`+state.stories.map((s,i)=>`<div class="st-item" onclick="viewStory(${i})"><div class="st-ring"><div class="st-in">${s.user.charAt(1).toUpperCase()}</div></div><span>${s.user.slice(0,9)}</span></div>`).join("");}
 function addMyStory(inp){const f=inp.files.item(0);if(!f)return;state.stories.unshift({user:currentUser.name,url:URL.createObjectURL(f)});renderStories();viewStory(0);}
 function viewStory(i){const s=state.stories.at(i);stUser.innerText=s.user;stVid.src=s.url;storyModal.style.display="flex";stVid.play();let p=0;clearInterval(stTimer);stTimer=setInterval(()=>{p+=2;stProg.style.width=p+"%";if(p>=100)closeStory();},100);}
 function closeStory(){clearInterval(stTimer);stVid.pause();storyModal.style.display="none";}
+
 function renderFeed(){
   const feed=document.getElementById("pg-feed");const top=feed.scrollTop;
-  feed.innerHTML=state.posts.map((p,i)=>`
-    <div class="slide" onclick="tapVideo(event,${i})">
-      ${p.duetUrl?`<div class="duet-split"><video playsinline loop muted src="${p.url}"></video><video class="${p.filter}" playsinline loop muted src="${p.duetUrl}"></video></div>`:`<video class="${p.filter}" playsinline loop muted src="${p.url}"></video>`}
-      <div class="side" onclick="event.stopPropagation()">
-        <div class="av" onclick="toggleFollow(${i})">${p.user.charAt(1).toUpperCase()}${p.followed?'':'<span class="f-plus">+</span>'}</div>
-        <div class="s-btn" onclick="likePost(${i})"><b style="color:${p.liked?'#ff0050':'#fff'}">♥</b>${p.likes}</div>
-        <div class="s-btn" onclick="openComments(${i})"><b>💬</b>${p.comments.length}</div>
-        <div class="s-btn" onclick="openDuet(${i})"><b>👯</b>Düet</div>
-        <div class="s-btn" onclick="cycleSpeed(this)"><b>⚡</b>${vidSpeed}x</div>
-        <div class="s-btn" onclick="speakDesc('${p.desc.replace(/'/g,"")}')"><b>🔊</b>AI Oku</div>
-      </div>
-      <div class="meta"><h4>${p.user}</h4><p>${p.desc}</p><small>🎵 Vuslat Orijinal Ses</small></div>
-    </div>`).join("");
+  feed.innerHTML=state.posts.map((p,i)=>`<div class="slide" onclick="tapVideo(event,${i})">${p.duetUrl?`<div class="duet-split"><video playsinline loop muted src="${p.url}"></video><video class="${p.filter}" playsinline loop muted src="${p.duetUrl}"></video></div>`:`<video class="${p.filter}" playsinline loop muted src="${p.url}"></video>`}<div class="side" onclick="event.stopPropagation()"><div class="av" onclick="toggleFollow(${i})">${p.user.charAt(1).toUpperCase()}${p.followed?'':'<span class="f-plus">+</span>'}</div><div class="s-btn" onclick="likePost(${i})"><b style="color:${p.liked?'#ff0050':'#fff'}">♥</b>${p.likes}</div><div class="s-btn" onclick="openComments(${i})"><b>💬</b>${p.comments.length}</div><div class="s-btn" onclick="openDuet(${i})"><b>👯</b>Düet</div><div class="s-btn" onclick="cycleSpeed(this)"><b>⚡</b>${vidSpeed}x</div><div class="s-btn" onclick="speakDesc('${p.desc.replace(/'/g,"")}')"><b>🔊</b>AI Oku</div></div><div class="meta"><h4>${p.user}</h4><p>${p.desc}</p><small>🎵 Vuslat Orijinal Ses</small></div></div>`).join("");
   feed.scrollTop=top;
-  const obs=new IntersectionObserver(es=>es.forEach(e=>{
-    e.target.querySelectorAll("video").forEach(v=>{v.playbackRate=vidSpeed;if(e.isIntersecting){v.muted=false;v.play().catch(()=>{v.muted=true;v.play();});}else{v.pause();}});
-  }),{threshold:.65});
+  const obs=new IntersectionObserver(es=>es.forEach(e=>{e.target.querySelectorAll("video").forEach(v=>{v.playbackRate=vidSpeed;if(e.isIntersecting){v.muted=false;v.play().catch(()=>{v.muted=true;v.play();});}else{v.pause();}});}),{threshold:.65});
   document.querySelectorAll(".slide").forEach(s=>obs.observe(s));
 }
 function cycleSpeed(btn){vidSpeed=vidSpeed===1?1.5:vidSpeed===1.5?2:1;document.querySelectorAll("video").forEach(v=>v.playbackRate=vidSpeed);btn.innerHTML=`<b>⚡</b>${vidSpeed}x`;}
 function tapVideo(e,i){const now=Date.now(),v=e.currentTarget.querySelector("video");if(now-lastTap<300){if(!state.posts[i].liked)likePost(i);const h=document.createElement("div");h.className="heart";h.innerText="❤️";h.style.left=(e.clientX-40)+"px";h.style.top=(e.clientY-40)+"px";e.currentTarget.appendChild(h);setTimeout(()=>h.remove(),600);}else v.paused?v.play():v.pause();lastTap=now;}
-function likePost(i){state.posts[i].liked=!state.posts[i].liked;state.posts[i].likes+=state.posts[i].liked?1:-1;saveAll();renderFeed();}
-function toggleFollow(i){state.posts[i].followed=!state.posts[i].followed;currentUser.following+=state.posts[i].followed?1:-1;saveAll();renderFeed();}
 
+function likePost(i){const p=state.posts[i];p.liked=!p.liked;p.likes+=p.liked?1:-1;if(window.firebaseDB&&p.docId)window.firebaseDB.collection("posts").doc(p.docId).update({likes:p.likes});saveAll();renderFeed();}
+function toggleFollow(i){state.posts[i].followed=!state.posts[i].followed;currentUser.following+=state.posts[i].followed?1:-1;saveAll();renderFeed();}
 function openComments(i){drMode="comment";activeId=i;drTitle.innerText=state.posts[i].comments.length+" Yorum";drBody.innerHTML=state.posts[i].comments.map(c=>`<div style="padding:8px 0;border-bottom:1px solid #222">${c}</div>`).join("")||"<p style='color:#777'>İlk yorumu yaz...</p>";drawer.style.display="flex";}
 function renderInbox(){notifList.innerHTML=state.notifs.map(n=>`<div style="padding:8px 12px;background:#14141e;border-radius:10px;margin-bottom:6px;font-size:12px">${n}</div>`).join("");chatList.innerHTML=Object.keys(state.dms).map(u=>`<div onclick="openDM('${u}')" style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#14141c;border-radius:12px;margin-bottom:8px;cursor:pointer"><div><b>${u}</b><p style="font-size:12px;color:#aaa">${state.dms[u].at(-1)}</p></div><span style="color:#ff0050">Sohbet ➔</span></div>`).join("");}
 function openDM(u){drMode="dm";activeId=u;drTitle.innerText=u;drBody.innerHTML=state.dms[u].map(m=>`<div style="padding:8px 12px;background:#1e1e2a;border-radius:10px;margin-bottom:6px">${m}</div>`).join("");drawer.style.display="flex";}
-function submitDrawer(){const txt=drInp.value.trim();if(!txt)return;if(drMode==="comment"){state.posts[activeId].comments.push(`<b>${currentUser.name}:</b> ${txt}`);openComments(activeId);renderFeed();}else{state.dms[activeId].push("Sen: "+txt);openDM(activeId);renderInbox();}drInp.value="";saveAll();}
+function submitDrawer(){const txt=drInp.value.trim();if(!txt)return;if(drMode==="comment"){const p=state.posts[activeId];p.comments.push(`<b>${currentUser.name}:</b> ${txt}`);if(window.firebaseDB&&p.docId)window.firebaseDB.collection("posts").doc(p.docId).update({comments:p.comments});openComments(activeId);renderFeed();}else{state.dms[activeId].push("Sen: "+txt);openDM(activeId);renderInbox();}drInp.value="";saveAll();}
 
 function renderDiscover(){const q=srch.value.toLowerCase();discGrid.innerHTML=state.posts.filter(p=>p.desc.toLowerCase().includes(q)||p.user.toLowerCase().includes(q)).map(p=>`<div class="g-item" onclick="goPage('home')"><video muted src="${p.url}"></video><span style="position:absolute;bottom:4px;left:4px;font-size:10px">♥ ${p.likes}</span></div>`).join("");}
 function renderProfile(){pName.innerText=currentUser.name;pBio.innerText=currentUser.bio;pAvatar.innerText=currentUser.name.charAt(1).toUpperCase();stFollowing.innerText=currentUser.following;stCoins.innerText=currentUser.coins+" 🪙";profGrid.innerHTML=state.posts.map(p=>`<div class="g-item" onclick="goPage('home')"><video muted src="${p.url}"></video></div>`).join("");}
-function editProfile(){const b=prompt("Yeni Biyografin:",currentUser.bio);if(b){currentUser.bio=b;if(usersDB[currentUser.name])usersDB[currentUser.name].bio=b;saveAll();renderProfile();}}
-function claimDaily(){currentUser.coins+=100;if(usersDB[currentUser.name])usersDB[currentUser.name].coins=currentUser.coins;saveAll();renderProfile();alert("🎁 Günlük +100 Vuslat Jetonu hesabına eklendi!");}
-function publishVideo(){const f=vidFile.files.item(0),url=f?URL.createObjectURL(f):V2,desc=vidDesc.value.trim()||"Vuslat paylaşımı #vuslat";if(elKey.value.trim())localStorage.setItem("vuslat_ek",elKey.value.trim());state.posts.unshift({id:Date.now(),user:currentUser.name,desc,likes:1,liked:true,saved:false,followed:true,filter:vidFilter.value,url,duetUrl:"",comments:[]});saveAll();stModal.style.display="none";vidDesc.value="";goPage("home");renderFeed();}
+function editProfile(){const b=prompt("Yeni Biyografin:",currentUser.bio);if(b){currentUser.bio=b;saveAll();renderProfile();}}
+function claimDaily(){currentUser.coins+=100;saveAll();renderProfile();alert("🎁 Günlük +100 Vuslat Jetonu hesabına eklendi!");}
+async function publishVideo(){const f=vidFile.files.item(0),url=f?URL.createObjectURL(f):V2,desc=vidDesc.value.trim()||"Vuslat paylaşımı #vuslat";if(elKey.value.trim())localStorage.setItem("vuslat_ek",elKey.value.trim());const newPost={id:String(Date.now()),user:currentUser.name,desc,likes:1,liked:true,saved:false,followed:true,filter:vidFilter.value,url:f?V2:url,duetUrl:"",comments:[],createdAt:Date.now()};if(window.firebaseDB)await window.firebaseDB.collection("posts").add(newPost);else state.posts.unshift(newPost);saveAll();stModal.style.display="none";vidDesc.value="";goPage("home");renderFeed();}
 
 async function startCam(el){try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});el.srcObject=camStream;}catch(e){}}
 function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}}
 function openDuet(i){duetTarget=state.posts.at(i);duetOrig.src=duetTarget.url;duetModal.style.display="flex";startCam(duetCam);}
 function closeDuet(){stopCam();duetOrig.pause();duetModal.style.display="none";}
-function publishDuet(){const desc=duetDesc.value.trim()||`${duetTarget.user} ile Düet 👯`;state.posts.unshift({id:Date.now(),user:currentUser.name,desc,likes:1,liked:true,saved:false,followed:true,filter:"f-cinema",url:duetTarget.url,duetUrl:V2,comments:[]});saveAll();closeDuet();duetDesc.value="";renderFeed();}
+function publishDuet(){const desc=duetDesc.value.trim()||`${duetTarget.user} ile Düet 👯`;state.posts.unshift({id:String(Date.now()),user:currentUser.name,desc,likes:1,liked:true,saved:false,followed:true,filter:"f-cinema",url:duetTarget.url,duetUrl:V2,comments:[]});saveAll();closeDuet();duetDesc.value="";renderFeed();}
 function openLive(){liveModal.style.display="flex";startCam(liveCam);liveChat.innerHTML="<div><b>@sistem:</b> Canlı yayın başladı!</div>";}
 function closeLive(){stopCam();liveModal.style.display="none";}
 function sendGift(name,cost){if(currentUser.coins<cost)return alert("Yetersiz Jeton!");currentUser.coins-=cost;saveAll();liveChat.innerHTML+=`<div style="color:#ffd700;font-weight:bold">🎁 ${currentUser.name}, ${name} gönderdi!</div>`;}
 async function speakDesc(txt){const ek=localStorage.getItem("vuslat_ek");if(ek){try{const r=await fetch("https://elevenlabs.io",{method:"POST",headers:{"xi-api-key":ek,"Content-Type":"application/json"},body:JSON.stringify({text:txt,model_id:"eleven_multilingual_v2"})});if(r.ok){new Audio(URL.createObjectURL(await r.blob())).play();return;}}catch(e){}}const u=new SpeechSynthesisUtterance(txt);u.lang="tr-TR";speechSynthesis.speak(u);}
 </script>
 
-
 <script>
-  (function() {
-    const base = "https://" + "://gstatic.com";
-    const libs = [
-      "firebase-app-compat.js",
-      "firebase-analytics-compat.js",
-      "firebase-auth-compat.js",
-      "firebase-firestore-compat.js"
-    ];
-
-    let loaded = 0;
-    libs.forEach(file => {
-      const s = document.createElement("script");
-      s.src = base + file;
-      s.onload = () => {
-        loaded++;
-        if (loaded === libs.length) {
-          const firebaseConfig = {
-            apiKey: "AIzaSyBxZYXhfJITj6VgHHKoo58_T0kIYHRJ7U",
-            authDomain: "vuslat-a9bd5." + "firebaseapp.com",
-            projectId: "vuslat-a9bd5",
-            storageBucket: "vuslat-a9bd5.firebasestorage.app",
-            messagingSenderId: "757001180650",
-            appId: "1:757001180650:web:cc2cd7c0d2809dfb830e93",
-            measurementId: "G-G8TMWV1819"
-          };
-
-          firebase.initializeApp(firebaseConfig);
-          window.firebaseApp = firebase.app();
-          window.firebaseAuth = firebase.auth();
-          window.firebaseDB = firebase.firestore();
-
-          console.log("VUSLAT Firebase bağlantısı başarıyla kuruldu!");
-        }
-      };
-      document.body.appendChild(s);
-    });
-  })();
+(function(){
+  const base="https://"+"://gstatic.com";
+  const libs=["firebase-app-compat.js","firebase-analytics-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"];
+  let loaded=0;
+  libs.forEach(file=>{
+    const s=document.createElement("script");s.src=base+file;
+    s.onload=()=>{loaded++;if(loaded===libs.length){
+      firebase.initializeApp({apiKey:"AIzaSyBxZYXhfJITj6VgHHKoo58_T0kIYHRJ7U",authDomain:"vuslat-a9bd5."+"firebaseapp.com",projectId:"vuslat-a9bd5",storageBucket:"vuslat-a9bd5.firebasestorage.app",messagingSenderId:"757001180650",appId:"1:757001180650:web:cc2cd7c0d2809dfb830e93",measurementId:"G-G8TMWV1819"});
+      window.firebaseApp=firebase.app();window.firebaseAuth=firebase.auth();window.firebaseDB=firebase.firestore();
+      if(typeof listenPosts==="function")listenPosts();
+      console.log("VUSLAT Firebase ve Veritabanı Hazır!");
+    }};
+    document.body.appendChild(s);
+  });
+})();
 </script>
 </body>
 </html>
+
 
 
 
