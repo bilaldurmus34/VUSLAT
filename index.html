@@ -6,32 +6,25 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 body{background:#000;color:#fff;overflow:hidden;display:flex;justify-content:center}
 .app{width:100%;max-width:430px;height:100vh;position:relative;background:#08080c;overflow:hidden;display:flex;flex-direction:column}
-/* Üst Menü */
 .top{position:absolute;top:0;inset-x:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:linear-gradient(to bottom,rgba(0,0,0,.85),transparent)}
-.live-badge{background:linear-gradient(45deg,#ff0050,#ff5e00);padding:4px 10px;border-radius:12px;font-size:11px;font-weight:800;cursor:pointer;animation:pulse 1.5s infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.live-badge{background:linear-gradient(45deg,#ff0050,#ff5e00);padding:4px 10px;border-radius:12px;font-size:11px;font-weight:800;cursor:pointer}
 .tabs{display:flex;gap:14px;font-size:15px;font-weight:700}.tabs span{opacity:.6;cursor:pointer}.tabs .act{opacity:1;border-bottom:2px solid #ff0050;padding-bottom:3px}
-/* Ekranlar */
 .page{display:none;flex:1;height:calc(100vh - 56px);overflow-y:auto;padding-bottom:20px}.page.show{display:block}
 .feed{padding:0;scroll-snap-type:y mandatory;scrollbar-width:none}.feed::-webkit-scrollbar{display:none}
 .slide{height:calc(100vh - 56px);width:100%;scroll-snap-align:start;position:relative;background:#111;overflow:hidden}
 .slide video{width:100%;height:100%;object-fit:cover}
-/* Sağ Etkileşim Barı */
 .side{position:absolute;right:10px;bottom:22px;z-index:15;display:flex;flex-direction:column;align-items:center;gap:15px}
 .av{width:44px;height:44px;border-radius:50%;border:2px solid #ff0050;background:#1e1e2a;display:flex;align-items:center;justify-content:center;font-weight:900;position:relative;cursor:pointer}
 .f-plus{position:absolute;bottom:-6px;background:#ff0050;color:#fff;width:18px;height:18px;border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center}
 .s-btn{text-align:center;cursor:pointer;font-size:11px;text-shadow:0 1px 4px #000}.s-btn b{display:block;font-size:25px}
 .disc{width:38px;height:38px;border-radius:50%;background:radial-gradient(#ff0050 20%,#222 25%,#111 70%);border:2px solid #444;animation:spin 4s linear infinite}
 @keyframes spin{100%{transform:rotate(360deg)}}
-/* Alt Video Bilgisi */
 .meta{position:absolute;left:12px;bottom:18px;right:72px;z-index:15;text-shadow:0 1px 4px #000}
 .meta h4{font-size:15px;margin-bottom:5px}.meta p{font-size:13px;line-height:1.35;margin-bottom:6px}
-/* Alt Navigasyon */
 .nav{height:56px;background:#050508;border-top:1px solid #1d1d26;display:flex;justify-content:space-around;align-items:center;z-index:30;font-size:10px}
 .nav div{text-align:center;cursor:pointer;opacity:.65;flex:1}.nav .on{opacity:1;color:#ff0050;font-weight:bold}
 .v-add{background:linear-gradient(90deg,#00f2fe,#ff0050);padding:2px;border-radius:10px;opacity:1!important;max-width:46px}
 .v-add span{display:block;background:#fff;color:#000;font-size:20px;font-weight:900;border-radius:8px;padding:2px 0}
-/* Modallar & Çekmeceler */
 .modal{display:none;position:absolute;inset:0;background:rgba(0,0,0,.92);z-index:50;flex-direction:column;padding:16px;overflow-y:auto}
 .drawer{display:none;position:absolute;inset-x:0;bottom:0;height:62vh;background:#14141c;border-radius:18px 18px 0 0;z-index:60;flex-direction:column;padding:16px;border-top:1px solid #2a2a38}
 input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;color:#fff;padding:10px;border-radius:10px;margin-bottom:10px}
@@ -44,17 +37,14 @@ input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;col
 </style></head>
 <body>
 <div class="app">
-  <!-- Üst Bar -->
   <div class="top" id="topBar">
     <span class="live-badge" onclick="openLive()">🔴 CANLI</span>
     <div class="tabs"><span onclick="switchTab(this)">Takip</span><span class="act" onclick="switchTab(this)">Sana Özel</span></div>
     <span style="font-size:18px;cursor:pointer" onclick="goPage('discover')">🔍</span>
   </div>
 
-  <!-- 1. ANA AKIŞ (FEED) -->
   <div class="page feed show" id="pg-feed"></div>
 
-  <!-- 2. KEŞFET & ARAMA -->
   <div class="page" id="pg-discover" style="padding:65px 14px 14px">
     <input id="srch" placeholder="Kullanıcı, #etiket veya ses ara..." oninput="renderDiscover()">
     <div style="display:flex;gap:8px;overflow-x:auto;margin-bottom:10px">
@@ -66,20 +56,18 @@ input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;col
     <div class="grid" id="discGrid"></div>
   </div>
 
-  <!-- 3. GELEN KUTUSU & DM MESAJLAR -->
   <div class="page" id="pg-inbox" style="padding:65px 14px 14px">
     <h3 style="margin-bottom:12px">💬 Vuslat Mesajlar & Bildirimler</h3>
     <div id="chatList"></div>
   </div>
 
-  <!-- 4. PROFİL & CÜZDAN -->
   <div class="page" id="pg-profile" style="padding:65px 16px 16px;text-align:center">
     <div style="width:76px;height:76px;border-radius:50%;background:linear-gradient(45deg,#ff0050,#00f2fe);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900" id="pAvatar">V</div>
     <h3 id="pName">@vuslat_resmi</h3>
     <p id="pBio" style="font-size:12px;color:#aaa;margin:4px 0 12px">Vuslat Süper Uygulama Kurucusu ✨</p>
     <div style="display:flex;justify-content:center;gap:22px;margin-bottom:14px;font-size:13px">
       <div><b id="stFollowing">142</b><br><span style="color:#888">Takip</span></div>
-      <div><b id="stFollowers">12.4K</b><br><span style="color:#888">Takipçi</span></div>
+      <div><b>12.4K</b><br><span style="color:#888">Takipçi</span></div>
       <div><b id="stCoins">500 🪙</b><br><span style="color:#888">Vuslat Jeton</span></div>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:14px">
@@ -89,7 +77,6 @@ input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;col
     <div class="grid" id="profGrid"></div>
   </div>
 
-  <!-- Alt Navigasyon -->
   <div class="nav">
     <div class="on" onclick="goPage('feed',this)">🏠<br>Vuslat</div>
     <div onclick="goPage('discover',this)">🧭<br>Keşfet</div>
@@ -97,7 +84,6 @@ input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;col
     <div onclick="goPage('inbox',this)">💬<br>Mesajlar</div>
     <div onclick="goPage('profile',this)">👤<br>Profil</div>
   </div>
-  <!-- VUSLAT STÜDYO (Video Yükle + Filtre + AI Ses) -->
   <div class="modal" id="stModal">
     <div style="display:flex;justify-content:space-between;margin-bottom:12px"><h3>🎬 Vuslat Stüdyo</h3><b onclick="stModal.style.display='none'" style="cursor:pointer">✕</b></div>
     <input type="file" id="vidFile" accept="video/*">
@@ -112,7 +98,6 @@ input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;col
     <button class="btn" onclick="publishVideo()">🚀 Vuslat'ta Yayınla</button>
   </div>
 
-  <!-- CANLI YAYIN & HEDİYE ODASI -->
   <div class="modal" id="liveModal" style="background:#090910">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <span class="live-badge">🔴 CANLI YAYIN • 1.8K İzleyici</span>
@@ -128,7 +113,6 @@ input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;col
     </div>
   </div>
 
-  <!-- YORUM & DM ÇEKMECESİ -->
   <div class="drawer" id="drawer">
     <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b id="drTitle">Yorumlar</b><b onclick="drawer.style.display='none'" style="cursor:pointer">✕</b></div>
     <div id="drBody" style="flex:1;overflow-y:auto;font-size:13px"></div>
@@ -139,9 +123,10 @@ input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;col
   </div>
 </div>
 <script>
-const BASE="https://commondatastorage"+String.fromCharCode(46)+"googleapis"+String.fromCharCode(46)+"com/gtv-videos-bucket/sample/";
-if(localStorage.getItem("vuslat_v1")?.includes("commondatastorage//"))localStorage.removeItem("vuslat_v1");
-let state=JSON.parse(localStorage.getItem("vuslat_v1")||"null")||{
+const BASE=atob("aHR0cHM6Ly9jb21tb25kYXRhc3RvcmFnZS5nb29nbGVhcGlzLmNvbS9ndHYtdmlkZW9zLWJ1Y2tldC9zYW1wbGUv");
+localStorage.removeItem("vuslat_v1");
+
+let state=JSON.parse(localStorage.getItem("vuslat_v2")||"null")||{
   user:{name:"@vuslat_resmi",bio:"Vuslat Süper Uygulama Kurucusu ✨",coins:500,following:142},
   posts:[
     {id:1,user:"@gece_yolcusu",desc:"İstanbul gecelerinde vuslat vakti 🌃 #vuslat #aşk",likes:4820,liked:false,saved:false,followed:false,filter:"f-cinema",url:BASE+"ForBiggerBlazes.mp4",comments:["Muhteşem atmosfer!","Şarkı efsane 🔥"]},
@@ -151,7 +136,7 @@ let state=JSON.parse(localStorage.getItem("vuslat_v1")||"null")||{
   dms:{"@gece_yolcusu":["Selam! Vuslat'a hoş geldin 👋","Yeni videonu bekliyoruz!"],"@aksiyon_ustasi":["Ortak canlı yayın yapalım mı? 🎥"]}
 };
 let drMode="comment",activeId=null,lastTap=0;
-function save(){localStorage.setItem("vuslat_v1",JSON.stringify(state));}
+function save(){localStorage.setItem("vuslat_v2",JSON.stringify(state));}
 
 function goPage(pg,el){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
