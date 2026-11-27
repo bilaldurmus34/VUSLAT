@@ -19,6 +19,7 @@ jobs:
           mkdir -p www && cp index.html manifest.json sw.js www/
           npx cap init "VUSLAT" "com.vuslat.app" --web-dir=www
           npx cap add android
+          echo 'dependencies { implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22")) }' >> android/app/build.gradle
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: APK Dosyasini Yayinla
         uses: actions/upload-artifact@v4
