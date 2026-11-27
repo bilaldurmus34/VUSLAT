@@ -249,16 +249,15 @@ async function speakDesc(txt){const ek=localStorage.getItem("vuslat_ek");if(ek){
 </script>
 
 <script type="module">
-    import { initializeApp } from "https://jsdelivr.net";
-  import { getAnalytics } from "https://jsdelivr.net";
-  import { getAuth } from "https://jsdelivr.net";
-  import { getFirestore } from "https://jsdelivr.net";
+  <script src="https://unpkg.com"></script>
+<script src="https://unpkg.com"></script>
+<script src="https://unpkg.com"></script>
+<script src="https://unpkg.com"></script>
 
-
-
+<script>
   const firebaseConfig = {
     apiKey: "AIzaSyBxZYXhfJITj6VgHHKoo58_T0kIYHRJ7U",
-    authDomain: "vuslat-a9bd5.firebaseapp.com",
+    authDomain: "://firebaseapp.com",
     projectId: "vuslat-a9bd5",
     storageBucket: "vuslat-a9bd5.firebasestorage.app",
     messagingSenderId: "757001180650",
@@ -266,16 +265,12 @@ async function speakDesc(txt){const ek=localStorage.getItem("vuslat_ek");if(ek){
     measurementId: "G-G8TMWV1819"
   };
 
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+  firebase.initializeApp(firebaseConfig);
+  window.firebaseApp = firebase.app();
+  window.firebaseAuth = firebase.auth();
+  window.firebaseDB = firebase.firestore();
 
-  window.firebaseApp = app;
-  window.firebaseAuth = auth;
-  window.firebaseDB = db;
-
-  console.log("VUSLAT Firebase bağlantısı kuruldu!");
+  console.log("VUSLAT Firebase bağlantısı başarıyla kuruldu!");
 </script>
 </body>
 </html>
