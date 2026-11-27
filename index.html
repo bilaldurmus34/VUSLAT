@@ -308,7 +308,7 @@ const base = ["https://www","gstatic","com/firebasejs/10.14.1/"].join(".");  con
   libs.forEach(file=>{
     const s=document.createElement("script");s.src=base+file;
     s.onload=()=>{loaded++;if(loaded===libs.length){
-      firebase.initializeApp({apiKey:"AIzaSyBxZYXhfJITj6VgHHKoo58_T0kIYHRJ7U",authDomain:"vuslat-a9bd5."+"firebaseapp.com",projectId:"vuslat-a9bd5",storageBucket:"vuslat-a9bd5.firebasestorage.app",messagingSenderId:"757001180650",appId:"1:757001180650:web:cc2cd7c0d2809dfb830e93",measurementId:"G-G8TMWV1819"});
+      firebase.initializeApp({apiKey:"AIzaSyBxZYXhfJITj6VgHHHKoo58_T0kIYHRJ7U",authDomain:"vuslat-a9bd5."+"firebaseapp.com",projectId:"vuslat-a9bd5",storageBucket:"vuslat-a9bd5.firebasestorage.app",messagingSenderId:"757001180650",appId:"1:757001180650:web:cc2cd7c0d2809dfb830e93",measurementId:"G-G8TMWV1819"});
       window.firebaseApp=firebase.app();window.firebaseAuth=firebase.auth();window.firebaseDB=firebase.firestore();
       if(typeof listenPosts==="function")listenPosts();
       if(window.firebaseDB)window.firebaseDB.collection("stories").orderBy("createdAt","desc").onSnapshot(snap=>{if(!snap.empty){const s=[];snap.forEach(d=>s.push(d.data()));state.stories=[...s,...state.stories.filter(x=>!x.createdAt)];renderStories();}});
