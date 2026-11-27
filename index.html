@@ -247,5 +247,34 @@ function closeLive(){stopCam();liveModal.style.display="none";}
 function sendGift(name,cost){if(currentUser.coins<cost)return alert("Yetersiz Jeton!");currentUser.coins-=cost;saveAll();liveChat.innerHTML+=`<div style="color:#ffd700;font-weight:bold">🎁 ${currentUser.name}, ${name} gönderdi!</div>`;}
 async function speakDesc(txt){const ek=localStorage.getItem("vuslat_ek");if(ek){try{const r=await fetch("https://elevenlabs.io",{method:"POST",headers:{"xi-api-key":ek,"Content-Type":"application/json"},body:JSON.stringify({text:txt,model_id:"eleven_multilingual_v2"})});if(r.ok){new Audio(URL.createObjectURL(await r.blob())).play();return;}}catch(e){}}const u=new SpeechSynthesisUtterance(txt);u.lang="tr-TR";speechSynthesis.speak(u);}
 </script>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAnalytics } from "https://gstatic.com";
+  import { getAuth } from "https://gstatic.com";
+  import { getFirestore } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBxZYXhfJITj6VgHHKoo58_T0kIYHRJ7U",
+    authDomain: "vuslat-a9bd5.firebaseapp.com",
+    projectId: "vuslat-a9bd5",
+    storageBucket: "vuslat-a9bd5.firebasestorage.app",
+    messagingSenderId: "757001180650",
+    appId: "1:757001180650:web:cc2cd7c0d2809dfb830e93",
+    measurementId: "G-G8TMWV1819"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  window.firebaseApp = app;
+  window.firebaseAuth = auth;
+  window.firebaseDB = db;
+
+  console.log("VUSLAT Firebase bağlantısı kuruldu!");
+</script>
 </body>
 </html>
+
