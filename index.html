@@ -2,6 +2,7 @@
 <html lang="tr">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>VUSLAT</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ff0050'/><text x='50' y='72' font-size='65' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>V</text></svg>">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#000;color:#fff;overflow:hidden;display:flex;justify-content:center}
 .app{width:100%;max-width:430px;height:100vh;position:relative;background:#08080c;overflow:hidden;display:flex;flex-direction:column}
@@ -110,7 +111,6 @@ input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;col
 <script>
 const V1=atob("aHR0cHM6Ly91cGxvYWQud2lraW1lZGlhLm9yZy93aWtpcGVkaWEvY29tbW9ucy90cmFuc2NvZGVkL2MvYzAvQmlnX0J1Y2tfQnVubnlfNEsud2VibS9CaWdfQnVja19CdW5ueV80Sy53ZWJtLjQ4MHAudnA5LndlYm0=");
 const V2=atob("aHR0cHM6Ly91cGxvYWQud2lraW1lZGlhLm9yZy93aWtpcGVkaWEvY29tbW9ucy90cmFuc2NvZGVkL2YvZjEvU2ludGVsX21vdmllXzRLLndlYm0vU2ludGVsX21vdmllXzRLLndlYm0uNDgwcC52cDkud2VibQ==");
-localStorage.removeItem("vuslat_v1");localStorage.removeItem("vuslat_v2");
 
 let state=JSON.parse(localStorage.getItem("vuslat_v3")||"null")||{
   user:{name:"@vuslat_resmi",bio:"Vuslat Kurucusu ✨",coins:500,following:142},
