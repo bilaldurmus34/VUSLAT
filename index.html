@@ -249,30 +249,47 @@ async function speakDesc(txt){const ek=localStorage.getItem("vuslat_ek");if(ek){
 </script>
 
 <script type="module">
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyBxZYXhfJITj6VgHHKoo58_T0kIYHRJ7U",
-    authDomain: "://firebaseapp.com",
-    projectId: "vuslat-a9bd5",
-    storageBucket: "vuslat-a9bd5.firebasestorage.app",
-    messagingSenderId: "757001180650",
-    appId: "1:757001180650:web:cc2cd7c0d2809dfb830e93",
-    measurementId: "G-G8TMWV1819"
-  };
+  (function() {
+    const base = "https://" + "://gstatic.com";
+    const libs = [
+      "firebase-app-compat.js",
+      "firebase-analytics-compat.js",
+      "firebase-auth-compat.js",
+      "firebase-firestore-compat.js"
+    ];
 
-  firebase.initializeApp(firebaseConfig);
-  window.firebaseApp = firebase.app();
-  window.firebaseAuth = firebase.auth();
-  window.firebaseDB = firebase.firestore();
+    let loaded = 0;
+    libs.forEach(file => {
+      const s = document.createElement("script");
+      s.src = base + file;
+      s.onload = () => {
+        loaded++;
+        if (loaded === libs.length) {
+          const firebaseConfig = {
+            apiKey: "AIzaSyBxZYXhfJITj6VgHHKoo58_T0kIYHRJ7U",
+            authDomain: "vuslat-a9bd5." + "firebaseapp.com",
+            projectId: "vuslat-a9bd5",
+            storageBucket: "vuslat-a9bd5.firebasestorage.app",
+            messagingSenderId: "757001180650",
+            appId: "1:757001180650:web:cc2cd7c0d2809dfb830e93",
+            measurementId: "G-G8TMWV1819"
+          };
 
-  console.log("VUSLAT Firebase bağlantısı başarıyla kuruldu!");
+          firebase.initializeApp(firebaseConfig);
+          window.firebaseApp = firebase.app();
+          window.firebaseAuth = firebase.auth();
+          window.firebaseDB = firebase.firestore();
+
+          console.log("VUSLAT Firebase bağlantısı başarıyla kuruldu!");
+        }
+      };
+      document.body.appendChild(s);
+    });
+  })();
 </script>
 </body>
 </html>
+
 
 
