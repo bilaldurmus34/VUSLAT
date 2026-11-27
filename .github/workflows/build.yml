@@ -1,0 +1,27 @@
+name: VUSLAT APK Build
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Capacitor APK Kurulumu
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          mkdir -p www && cp index.html www/
+          npx cap init "VUSLAT" "com.vuslat.app" --web-dir=www
+          npx cap add android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: APK Dosyasini Yayinla
+        uses: actions/upload-artifact@v4
+        with:
+          name: VUSLAT-App-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
