@@ -192,7 +192,7 @@ async function handleAuth(){
       currentUser=doc.exists?{uid:cred.user.uid,...doc.data()}:{uid:cred.user.uid,name:u,bio:"Vuslat Üyesi ✨",coins:500,following:12};
       saveAll();enterApp();
     }
-  }catch(err){alert(err.code==="auth/email-already-in-use"?"Bu kullanıcı adı alınmış!":"Kullanıcı adı veya şifre hatalı!");}
+ }catch(err){alert(err.code + " : " + err.message);}
 }
 
 function guestLogin(){currentUser={name:"@misafir",bio:"Misafir İzleyici",coins:200,following:0};enterApp();}
