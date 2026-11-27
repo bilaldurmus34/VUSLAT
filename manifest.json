@@ -1,10 +1,12 @@
 {
+  "id": "/VUSLAT/",
   "name": "VUSLAT",
   "short_name": "VUSLAT",
   "description": "Vuslat Kısa Video, Canlı Yayın ve Sosyal Paylaşım Platformu",
   "start_url": "/VUSLAT/",
   "scope": "/VUSLAT/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#000000",
   "theme_color": "#ff0050",
   "icons": [
