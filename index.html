@@ -248,7 +248,7 @@ function sendGift(name,cost){if(currentUser.coins<cost)return alert("Yetersiz Je
 async function speakDesc(txt){const ek=localStorage.getItem("vuslat_ek");if(ek){try{const r=await fetch("https://elevenlabs.io",{method:"POST",headers:{"xi-api-key":ek,"Content-Type":"application/json"},body:JSON.stringify({text:txt,model_id:"eleven_multilingual_v2"})});if(r.ok){new Audio(URL.createObjectURL(await r.blob())).play();return;}}catch(e){}}const u=new SpeechSynthesisUtterance(txt);u.lang="tr-TR";speechSynthesis.speak(u);}
 </script>
 
-<script type="module">
+
 <script>
   (function() {
     const base = "https://" + "://gstatic.com";
