@@ -8,13 +8,10 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#000;color:#fff;overflow:hidden;display:flex;justify-content:center}
 .app{width:100%;max-width:430px;height:100vh;position:relative;background:#08080c;overflow:hidden;display:flex;flex-direction:column}
-/* Giriş & Kayıt Ekranı */
 .auth-screen{position:absolute;inset:0;background:radial-gradient(circle at top,#3d081e,#08080c 70%);z-index:100;display:flex;flex-direction:column;justify-content:center;padding:28px;text-align:center}
-.auth-logo{width:76px;height:76px;border-radius:22px;background:linear-gradient(45deg,#ff0050,#00f2fe);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;box-shadow:0 8px 25px rgba(255,0,80,.4)}
+.auth-logo{width:76px;height:76px;border-radius:22px;background:linear-gradient(45deg,#ff0050,#00f2fe);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900}
 .auth-tabs{display:flex;background:#14141e;border-radius:12px;padding:4px;margin:18px 0}
-.auth-tabs button{flex:1;padding:10px;border:0;background:none;color:#888;font-weight:bold;border-radius:9px;cursor:pointer}
-.auth-tabs .act{background:#ff0050;color:#fff}
-/* Ana Arayüz */
+.auth-tabs button{flex:1;padding:10px;border:0;background:none;color:#888;font-weight:bold;border-radius:9px;cursor:pointer}.auth-tabs .act{background:#ff0050;color:#fff}
 .top{position:absolute;top:0;inset-x:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(0,0,0,.88)}
 .live-badge{background:linear-gradient(45deg,#ff0050,#ff5e00);padding:4px 9px;border-radius:12px;font-size:11px;font-weight:800;cursor:pointer}
 .tabs{display:flex;gap:12px;font-size:14px;font-weight:700}.tabs span{opacity:.6;cursor:pointer}.tabs .act{opacity:1;border-bottom:2px solid #ff0050;padding-bottom:2px}
@@ -24,8 +21,7 @@
 .st-in{width:100%;height:100%;border-radius:50%;background:#161620;border:2px solid #08080c;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}
 .page{display:none;flex:1;height:calc(100vh - 54px);overflow-y:auto}.page.show{display:block}
 .feed{padding:0;height:calc(100vh - 174px);scroll-snap-type:y mandatory;scrollbar-width:none}.feed::-webkit-scrollbar{display:none}
-.slide{height:calc(100vh - 174px);width:100%;scroll-snap-align:start;position:relative;background:#111;overflow:hidden}
-.slide video{width:100%;height:100%;object-fit:cover}
+.slide{height:calc(100vh - 174px);width:100%;scroll-snap-align:start;position:relative;background:#111;overflow:hidden}.slide video{width:100%;height:100%;object-fit:cover}
 .duet-split{display:flex;width:100%;height:100%}.duet-split video{width:50%;height:100%;object-fit:cover;border-right:1px solid #222}
 .side{position:absolute;right:10px;bottom:14px;z-index:15;display:flex;flex-direction:column;align-items:center;gap:10px}
 .av{width:40px;height:40px;border-radius:50%;border:2px solid #ff0050;background:#1e1e2a;display:flex;align-items:center;justify-content:center;font-weight:900;position:relative;cursor:pointer}
@@ -41,31 +37,23 @@
 input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;color:#fff;padding:11px;border-radius:10px;margin-bottom:10px}
 .btn{background:linear-gradient(45deg,#ff0050,#ff4b2b);color:#fff;border:0;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer;width:100%}
 .chip{background:#1a1a26;padding:6px 12px;border-radius:16px;font-size:12px;cursor:pointer;white-space:nowrap;border:1px solid #2b2b3a}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px}
-.g-item{aspect-ratio:9/16;background:#181822;position:relative;overflow:hidden;border-radius:6px;cursor:pointer}.g-item video{width:100%;height:100%;object-fit:cover}
-.heart{position:absolute;font-size:80px;pointer-events:none;animation:pop .6s ease forwards;z-index:40}
-@keyframes pop{0%{transform:scale(0);opacity:1}50%{transform:scale(1.2);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px}.g-item{aspect-ratio:9/16;background:#181822;position:relative;overflow:hidden;border-radius:6px;cursor:pointer}.g-item video{width:100%;height:100%;object-fit:cover}
+.heart{position:absolute;font-size:80px;pointer-events:none;animation:pop .6s ease forwards;z-index:40}@keyframes pop{0%{transform:scale(0);opacity:1}50%{transform:scale(1.2);opacity:1}100%{transform:scale(1.5);opacity:0}}
 .f-cinema{filter:contrast(1.25) saturate(1.3)}.f-bw{filter:grayscale(1) contrast(1.2)}.f-neon{filter:hue-rotate(90deg) saturate(1.6)}
 </style></head>
 <body>
 <div class="app">
-  <!-- KULLANICI GİRİŞ & KAYIT EKRANI -->
   <div class="auth-screen" id="authScreen">
     <div class="auth-logo">V</div>
     <h2>VUSLAT'a Hoş Geldin</h2>
     <p style="font-size:12px;color:#aaa;margin-top:4px">Kısa videolar, canlı yayınlar ve anlık sohbet dünyası</p>
-    <div class="auth-tabs">
-      <button id="tabLogin" class="act" onclick="setAuthMode('login')">Giriş Yap</button>
-      <button id="tabReg" onclick="setAuthMode('reg')">Kayıt Ol</button>
-    </div>
+    <div class="auth-tabs"><button id="tabLogin" class="act" onclick="setAuthMode('login')">Giriş Yap</button><button id="tabReg" onclick="setAuthMode('reg')">Kayıt Ol</button></div>
     <input id="authUser" placeholder="Kullanıcı Adı (Örn: bilal34)">
     <input id="authPass" type="password" placeholder="Şifren">
-    <input id="authBio" placeholder="Biyografi (Kayıt olurken isteğe bağlı)" style="display:none">
+    <input id="authBio" placeholder="Biyografi (İsteğe bağlı)" style="display:none">
     <button class="btn" id="authBtn" onclick="handleAuth()">🚀 Giriş Yap</button>
     <p style="font-size:11px;color:#777;margin-top:14px;cursor:pointer" onclick="guestLogin()">Misafir Olarak Göz At ➔</p>
   </div>
-
-  <!-- ÜST MENÜ -->
   <div class="top" id="topBar">
     <span class="live-badge" onclick="openLive()">🔴 CANLI</span>
     <div class="tabs"><span onclick="switchTab(this)">Takip</span><span class="act" onclick="switchTab(this)">Sana Özel</span></div>
@@ -74,10 +62,8 @@ input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;col
       <span style="font-size:17px;cursor:pointer" onclick="goPage('discover')">🔍</span>
     </div>
   </div>
-  <div class="page show" id="pg-home" style="overflow:hidden">
-    <div class="stories" id="storyBar"></div>
-    <div class="feed" id="pg-feed"></div>
-  </div>
+
+  <div class="page show" id="pg-home" style="overflow:hidden"><div class="stories" id="storyBar"></div><div class="feed" id="pg-feed"></div></div>
 
   <div class="page" id="pg-discover" style="padding:55px 14px 14px">
     <input id="srch" placeholder="Kullanıcı veya #etiket ara..." oninput="renderDiscover()">
@@ -92,10 +78,8 @@ input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;col
   </div>
 
   <div class="page" id="pg-inbox" style="padding:55px 14px 14px">
-    <h3 style="margin-bottom:10px">🔔 Bildirimler & Mesajlar</h3>
-    <div id="notifList" style="margin-bottom:14px"></div>
-    <h4 style="margin-bottom:8px;color:#aaa">💬 Özel Sohbetler (DM)</h4>
-    <div id="chatList"></div>
+    <h3 style="margin-bottom:10px">🔔 Bildirimler & Mesajlar</h3><div id="notifList" style="margin-bottom:14px"></div>
+    <h4 style="margin-bottom:8px;color:#aaa">💬 Özel Sohbetler (DM)</h4><div id="chatList"></div>
   </div>
 
   <div class="page" id="pg-profile" style="padding:55px 16px 16px;text-align:center">
@@ -122,29 +106,19 @@ input,textarea,select{width:100%;background:#0c0c12;border:1px solid #2c2c3a;col
     <div onclick="goPage('profile',this)">👤<br>Profil</div>
   </div>
 
-  <!-- STÜDYO, CANLI YAYIN, DÜET, HİKAYE VE YORUM MODALLARI -->
   <div class="modal" id="stModal">
     <div style="display:flex;justify-content:space-between;margin-bottom:12px"><h3>🎬 Vuslat Stüdyo</h3><b onclick="stModal.style.display='none'" style="cursor:pointer">✕</b></div>
-    <input type="file" id="vidFile" accept="video/*">
-    <textarea id="vidDesc" rows="2" placeholder="Açıklama ve #etiketler yaz..."></textarea>
+    <input type="file" id="vidFile" accept="video/*"><textarea id="vidDesc" rows="2" placeholder="Açıklama ve #etiketler..."></textarea>
     <select id="vidFilter"><option value="">🎨 Orijinal</option><option value="f-cinema">🎥 Sinema HDR</option><option value="f-bw">🖤 Siyah Beyaz</option><option value="f-neon">🌈 Neon Gece</option></select>
-    <input id="elKey" type="password" placeholder="ElevenLabs Ses Key (İsteğe bağlı)">
-    <button class="btn" onclick="publishVideo()">🚀 Vuslat'ta Yayınla</button>
+    <input id="elKey" type="password" placeholder="ElevenLabs Ses Key (İsteğe bağlı)"><button class="btn" onclick="publishVideo()">🚀 Vuslat'ta Yayınla</button>
   </div>
 
   <div class="modal" id="liveModal" style="padding:0">
     <video id="liveCam" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#160812"></video>
-    <div style="position:relative;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px;background:linear-gradient(to bottom,rgba(0,0,0,.8),transparent)">
-      <span class="live-badge">🔴 CANLI YAYIN</span>
-      <b onclick="closeLive()" style="cursor:pointer;font-size:20px;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:50%">✕</b>
-    </div>
+    <div style="position:relative;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px;background:linear-gradient(to bottom,rgba(0,0,0,.8),transparent)"><span class="live-badge">🔴 CANLI YAYIN</span><b onclick="closeLive()" style="cursor:pointer;font-size:20px;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:50%">✕</b></div>
     <div style="position:relative;z-index:10;margin-top:auto;padding:14px;background:linear-gradient(to top,rgba(0,0,0,.9),transparent)">
       <div id="liveChat" style="max-height:140px;overflow-y:auto;font-size:12px;margin-bottom:8px"></div>
-      <div style="display:flex;gap:6px">
-        <button class="btn" style="padding:7px;font-size:11px" onclick="sendGift('🌹 Gül',10)">🌹 Gül (10🪙)</button>
-        <button class="btn" style="padding:7px;font-size:11px" onclick="sendGift('🏎️ Araba',100)">🏎️ Araba (100🪙)</button>
-        <button class="btn" style="padding:7px;font-size:11px" onclick="sendGift('🦁 Aslan',250)">🦁 Aslan (250🪙)</button>
-      </div>
+      <div style="display:flex;gap:6px"><button class="btn" style="padding:7px;font-size:11px" onclick="sendGift('🌹 Gül',10)">🌹 Gül (10🪙)</button><button class="btn" style="padding:7px;font-size:11px" onclick="sendGift('🏎️ Araba',100)">🏎️ Araba (100🪙)</button><button class="btn" style="padding:7px;font-size:11px" onclick="sendGift('🦁 Aslan',250)">🦁 Aslan (250🪙)</button></div>
     </div>
   </div>
 
@@ -174,7 +148,7 @@ const V2=atob("aHR0cHM6Ly91cGxvYWQud2lraW1lZGlhLm9yZy93aWtpcGVkaWEvY29tbW9ucy90c
 
 let usersDB=JSON.parse(localStorage.getItem("vuslat_users")||"{}");
 let currentUser=JSON.parse(localStorage.getItem("vuslat_active_user")||"null");
-let authMode="login",vidSpeed=1;
+let authMode="login",vidSpeed=1,drMode="comment",activeId=null,lastTap=0,camStream=null,duetTarget=null,stTimer=null;
 
 let state=JSON.parse(localStorage.getItem("vuslat_data")||"null")||{
   stories:[{user:"@gece_yolcusu",url:V1},{user:"@aksiyon_ustasi",url:V2},{user:"@selin_34",url:V1}],
@@ -185,15 +159,11 @@ let state=JSON.parse(localStorage.getItem("vuslat_data")||"null")||{
   dms:{"@gece_yolcusu":["Selam! Vuslat'a hoş geldin 👋"],"@aksiyon_ustasi":["Ortak canlı yayın yapalım mı? 🎥"]},
   notifs:["❤️ @selin_34 videonu beğendi","👤 @gece_yolcusu seni takip etmeye başladı","🎁 Hoş geldin bonusu: +500 Vuslat Jetonu"]
 };
-let drMode="comment",activeId=null,lastTap=0,camStream=null,duetTarget=null,stTimer=null;
 function saveAll(){localStorage.setItem("vuslat_data",JSON.stringify(state));localStorage.setItem("vuslat_users",JSON.stringify(usersDB));if(currentUser)localStorage.setItem("vuslat_active_user",JSON.stringify(currentUser));}
 
-// GİRİŞ & KAYIT İŞLEMLERİ
 function setAuthMode(m){
-  authMode=m;
-  tabLogin.className=m==="login"?"act":"";tabReg.className=m==="reg"?"act":"";
-  authBio.style.display=m==="reg"?"block":"none";
-  authBtn.innerText=m==="login"?"🚀 Giriş Yap":"✨ Hesap Oluştur";
+  authMode=m;tabLogin.className=m==="login"?"act":"";tabReg.className=m==="reg"?"act":"";
+  authBio.style.display=m==="reg"?"block":"none";authBtn.innerText=m==="login"?"🚀 Giriş Yap":"✨ Hesap Oluştur";
 }
 function handleAuth(){
   let u=authUser.value.trim().toLowerCase();const p=authPass.value.trim();
@@ -230,7 +200,6 @@ function renderStories(){
 function addMyStory(inp){const f=inp.files.item(0);if(!f)return;state.stories.unshift({user:currentUser.name,url:URL.createObjectURL(f)});renderStories();viewStory(0);}
 function viewStory(i){const s=state.stories.at(i);stUser.innerText=s.user;stVid.src=s.url;storyModal.style.display="flex";stVid.play();let p=0;clearInterval(stTimer);stTimer=setInterval(()=>{p+=2;stProg.style.width=p+"%";if(p>=100)closeStory();},100);}
 function closeStory(){clearInterval(stTimer);stVid.pause();storyModal.style.display="none";}
-
 function renderFeed(){
   const feed=document.getElementById("pg-feed");const top=feed.scrollTop;
   feed.innerHTML=state.posts.map((p,i)=>`
@@ -253,21 +222,12 @@ function renderFeed(){
   document.querySelectorAll(".slide").forEach(s=>obs.observe(s));
 }
 function cycleSpeed(btn){vidSpeed=vidSpeed===1?1.5:vidSpeed===1.5?2:1;document.querySelectorAll("video").forEach(v=>v.playbackRate=vidSpeed);btn.innerHTML=`<b>⚡</b>${vidSpeed}x`;}
-
-function tapVideo(e,i){
-  const now=Date.now(),v=e.currentTarget.querySelector("video");
-  if(now-lastTap<300){if(!state.posts[i].liked)likePost(i);const h=document.createElement("div");h.className="heart";h.innerText="❤️";h.style.left=(e.clientX-40)+"px";h.style.top=(e.clientY-40)+"px";e.currentTarget.appendChild(h);setTimeout(()=>h.remove(),600);}
-  else v.paused?v.play():v.pause();
-  lastTap=now;
-}
+function tapVideo(e,i){const now=Date.now(),v=e.currentTarget.querySelector("video");if(now-lastTap<300){if(!state.posts[i].liked)likePost(i);const h=document.createElement("div");h.className="heart";h.innerText="❤️";h.style.left=(e.clientX-40)+"px";h.style.top=(e.clientY-40)+"px";e.currentTarget.appendChild(h);setTimeout(()=>h.remove(),600);}else v.paused?v.play():v.pause();lastTap=now;}
 function likePost(i){state.posts[i].liked=!state.posts[i].liked;state.posts[i].likes+=state.posts[i].liked?1:-1;saveAll();renderFeed();}
 function toggleFollow(i){state.posts[i].followed=!state.posts[i].followed;currentUser.following+=state.posts[i].followed?1:-1;saveAll();renderFeed();}
 
 function openComments(i){drMode="comment";activeId=i;drTitle.innerText=state.posts[i].comments.length+" Yorum";drBody.innerHTML=state.posts[i].comments.map(c=>`<div style="padding:8px 0;border-bottom:1px solid #222">${c}</div>`).join("")||"<p style='color:#777'>İlk yorumu yaz...</p>";drawer.style.display="flex";}
-function renderInbox(){
-  notifList.innerHTML=state.notifs.map(n=>`<div style="padding:8px 12px;background:#14141e;border-radius:10px;margin-bottom:6px;font-size:12px">${n}</div>`).join("");
-  chatList.innerHTML=Object.keys(state.dms).map(u=>`<div onclick="openDM('${u}')" style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#14141c;border-radius:12px;margin-bottom:8px;cursor:pointer"><div><b>${u}</b><p style="font-size:12px;color:#aaa">${state.dms[u].at(-1)}</p></div><span style="color:#ff0050">Sohbet ➔</span></div>`).join("");
-}
+function renderInbox(){notifList.innerHTML=state.notifs.map(n=>`<div style="padding:8px 12px;background:#14141e;border-radius:10px;margin-bottom:6px;font-size:12px">${n}</div>`).join("");chatList.innerHTML=Object.keys(state.dms).map(u=>`<div onclick="openDM('${u}')" style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#14141c;border-radius:12px;margin-bottom:8px;cursor:pointer"><div><b>${u}</b><p style="font-size:12px;color:#aaa">${state.dms[u].at(-1)}</p></div><span style="color:#ff0050">Sohbet ➔</span></div>`).join("");}
 function openDM(u){drMode="dm";activeId=u;drTitle.innerText=u;drBody.innerHTML=state.dms[u].map(m=>`<div style="padding:8px 12px;background:#1e1e2a;border-radius:10px;margin-bottom:6px">${m}</div>`).join("");drawer.style.display="flex";}
 function submitDrawer(){const txt=drInp.value.trim();if(!txt)return;if(drMode==="comment"){state.posts[activeId].comments.push(`<b>${currentUser.name}:</b> ${txt}`);openComments(activeId);renderFeed();}else{state.dms[activeId].push("Sen: "+txt);openDM(activeId);renderInbox();}drInp.value="";saveAll();}
 
@@ -275,17 +235,17 @@ function renderDiscover(){const q=srch.value.toLowerCase();discGrid.innerHTML=st
 function renderProfile(){pName.innerText=currentUser.name;pBio.innerText=currentUser.bio;pAvatar.innerText=currentUser.name.charAt(1).toUpperCase();stFollowing.innerText=currentUser.following;stCoins.innerText=currentUser.coins+" 🪙";profGrid.innerHTML=state.posts.map(p=>`<div class="g-item" onclick="goPage('home')"><video muted src="${p.url}"></video></div>`).join("");}
 function editProfile(){const b=prompt("Yeni Biyografin:",currentUser.bio);if(b){currentUser.bio=b;if(usersDB[currentUser.name])usersDB[currentUser.name].bio=b;saveAll();renderProfile();}}
 function claimDaily(){currentUser.coins+=100;if(usersDB[currentUser.name])usersDB[currentUser.name].coins=currentUser.coins;saveAll();renderProfile();alert("🎁 Günlük +100 Vuslat Jetonu hesabına eklendi!");}
-
 function publishVideo(){const f=vidFile.files.item(0),url=f?URL.createObjectURL(f):V2,desc=vidDesc.value.trim()||"Vuslat paylaşımı #vuslat";if(elKey.value.trim())localStorage.setItem("vuslat_ek",elKey.value.trim());state.posts.unshift({id:Date.now(),user:currentUser.name,desc,likes:1,liked:true,saved:false,followed:true,filter:vidFilter.value,url,duetUrl:"",comments:[]});saveAll();stModal.style.display="none";vidDesc.value="";goPage("home");renderFeed();}
+
 async function startCam(el){try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});el.srcObject=camStream;}catch(e){}}
 function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}}
 function openDuet(i){duetTarget=state.posts.at(i);duetOrig.src=duetTarget.url;duetModal.style.display="flex";startCam(duetCam);}
 function closeDuet(){stopCam();duetOrig.pause();duetModal.style.display="none";}
-function publishDuet(){const desc=duetDesc.value.trim()||${duetTarget.user} ile Düet 👯;state.posts.unshift({id:Date.now(),user:currentUser.name,desc,likes:1,liked:true,saved:false,followed:true,filter:"f-cinema",url:duetTarget.url,duetUrl:V2,comments:[]});saveAll();closeDuet();duetDesc.value="";renderFeed();}
-function openLive(){liveModal.style.display="flex";startCam(liveCam);liveChat.innerHTML="@sistem: Canlı yayın başladı!";}
+function publishDuet(){const desc=duetDesc.value.trim()||`${duetTarget.user} ile Düet 👯`;state.posts.unshift({id:Date.now(),user:currentUser.name,desc,likes:1,liked:true,saved:false,followed:true,filter:"f-cinema",url:duetTarget.url,duetUrl:V2,comments:[]});saveAll();closeDuet();duetDesc.value="";renderFeed();}
+function openLive(){liveModal.style.display="flex";startCam(liveCam);liveChat.innerHTML="<div><b>@sistem:</b> Canlı yayın başladı!</div>";}
 function closeLive(){stopCam();liveModal.style.display="none";}
-function sendGift(name,cost){if(currentUser.coins<cost)return alert("Yetersiz Jeton!");currentUser.coins-=cost;saveAll();liveChat.innerHTML+=<div style="color:#ffd700;font-weight:bold">🎁 ${currentUser.name}, ${name} gönderdi!</div>;}
-async function speakDesc(txt){const ek=localStorage.getItem("vuslat_ek");if(ek){try{const r=await fetch("elevenlabs.io",{method:"POST",headers:{"xi-api-key":ek,"Content-Type":"application/json"},body:JSON.stringify({text:txt,model_id:"eleven_multilingual_v2"})});if(r.ok){new Audio(URL.createObjectURL(await r.blob())).play();return;}}catch(e){}}const u=new SpeechSynthesisUtterance(txt);u.lang="tr-TR";speechSynthesis.speak(u);}  
+function sendGift(name,cost){if(currentUser.coins<cost)return alert("Yetersiz Jeton!");currentUser.coins-=cost;saveAll();liveChat.innerHTML+=`<div style="color:#ffd700;font-weight:bold">🎁 ${currentUser.name}, ${name} gönderdi!</div>`;}
+async function speakDesc(txt){const ek=localStorage.getItem("vuslat_ek");if(ek){try{const r=await fetch("https://elevenlabs.io",{method:"POST",headers:{"xi-api-key":ek,"Content-Type":"application/json"},body:JSON.stringify({text:txt,model_id:"eleven_multilingual_v2"})});if(r.ok){new Audio(URL.createObjectURL(await r.blob())).play();return;}}catch(e){}}const u=new SpeechSynthesisUtterance(txt);u.lang="tr-TR";speechSynthesis.speak(u);}
 </script>
 </body>
 </html>
