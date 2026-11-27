@@ -178,7 +178,7 @@ async function handleAuth(){
   if(!u||!p)return alert("Kullanıcı adı ve şifre gir!");
   if(p.length<6)return alert("Şifre en az 6 karakter olmalı!");
   if(!u.startsWith("@"))u="@"+u;
-  const fakeEmail=u.replace("@","").replace(/[^a-z0-9]/g,"")+"@vuslat.app";
+  const fakeEmail=u.replace("@","").replace(/[^a-z0-9]/g,"")+"@gmail.com";
   if(!window.firebaseAuth)return alert("Bağlantı hazırlanıyor, 2 saniye bekleyip tekrar dene!");
   try{
     if(authMode==="reg"){
